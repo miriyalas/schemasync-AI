@@ -49,6 +49,22 @@ const LAYERS: { layer: string; items: { name: string; version?: string; why: str
     ],
   },
   {
+    layer: "Audit History agent (Python)",
+    items: [
+      { name: "FastAPI on Vercel Python Functions", why: "/api/audit/*: ask, stream (SSE), timeline, change, glossary, feedback; Swagger at /api/audit/docs" },
+      { name: "LangChain (tool-calling agent)", why: "Four permission-checked tools; Claude, OpenAI or Azure OpenAI via AI_PROVIDER" },
+      { name: "Rule-based agent", why: "Same tools and cited answers with no AI key; also the fallback when the AI fails" },
+      { name: "Neo4j (graph database)", why: "(:User)-[:MADE]->(:Change)-[:ON]->(:Entity); full-text index on the field glossary for RAG; built-in sample data when NEO4J_URI is empty" },
+      { name: "Grounding check", why: "Every [audit:ID] an answer cites must come from this request's tool results" },
+      { name: "Row-level security + masking", why: "Region filter inside every query; phone and email masked before the AI sees them" },
+      { name: "pytest", why: "Agent, tools, Neo4j queries (fake driver + Cypher linter) and HTTP API" },
+    ],
+  },
+  {
+    layer: "Icons",
+    items: [{ name: "yuktai icons (@yuktishaalaa/yuktai)", version: v("@yuktishaalaa/yuktai"), why: "One consistent, accessible outline icon set across every screen" }],
+  },
+  {
     layer: "Exports",
     items: [{ name: "ExcelJS", version: v("exceljs"), why: "9-sheet Excel report built in the browser" }],
   },
@@ -77,6 +93,8 @@ const AI_CONCEPTS = [
   ["Prompting with hints", "The rule-based risk and draft conversion are given to the model as a starting point."],
   ["Context minimisation", "Only changed lines are sent, never table data."],
   ["Graceful fallback", "If the AI fails, the rule-based result is shown with a warning."],
+  ["Agentic tool calling", "Audit History: the model chooses parameterized tools; it never writes SQL or Cypher."],
+  ["Grounded citations", "Answers cite audit IDs, and code rejects any ID the tools did not return."],
 ];
 
 const FLOW = ["Browser", "Next.js API", "SQL Server / Oracle catalog", "Compare + rules", "AI review (optional)", "Excel · Deploy script"];

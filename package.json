@@ -2,7 +2,7 @@
   "name": "schemasync-ai",
   "version": "1.0.0",
   "private": true,
-  "description": "AI-assisted database schema comparison (SQL Server / Oracle) with Excel export and a SQL Server <-> Oracle converter.",
+  "description": "AI-assisted database schema comparison (SQL Server / Oracle), SQL Server <-> Oracle converter, and an AI Audit History agent (FastAPI + LangChain + Neo4j).",
   "scripts": {
     "dev": "next dev",
     "build": "node scripts/test-report.mjs && next build",
@@ -12,12 +12,15 @@
     "test:watch": "vitest",
     "test:coverage": "vitest run --coverage",
     "build:skip-tests": "next build",
-    "test:report": "node scripts/test-report.mjs"
+    "test:report": "node scripts/test-report.mjs",
+    "dev:api": "python -m uvicorn api.index:app --port 8000 --reload",
+    "test:py": "python -m pytest tests/python -q"
   },
   "engines": {
     "node": ">=20"
   },
   "dependencies": {
+    "@yuktishaalaa/yuktai": "^6.0.4",
     "diff": "^8.0.4",
     "exceljs": "^4.4.0",
     "mssql": "^12.7.14",

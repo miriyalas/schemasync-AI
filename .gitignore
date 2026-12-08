@@ -10,3 +10,5 @@ next-env.d.ts
 coverage/
 public/quality.json
 .test-results.json
+__pycache__/
+.pytest_cache/

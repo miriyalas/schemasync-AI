@@ -2,6 +2,8 @@
 
 Compare two database environments (for example **DEV vs SIT**) and see exactly what is missing, extra or different, with AI notes on what matters. Export everything to Excel, generate a deployment script, and convert SQL between **SQL Server and Oracle**.
 
+**New: AI Audit History agent.** Ask "who changed the phone number on CUS-1001?" and get an answer that cites every audit record it used. Python FastAPI + LangChain + Neo4j, works instantly with built-in sample data. See [docs/AUDIT_AGENT.md](docs/AUDIT_AGENT.md).
+
 ![Results](docs/screenshots/results.png)
 
 ## Features
@@ -20,13 +22,15 @@ Compare two database environments (for example **DEV vs SIT**) and see exactly w
 | **Quality & tests tab** | Shows every unit test result and coverage from the last build, plus a one-click live self-check of the running server |
 | **Tech stack tab** | The technologies used, versions and why |
 | **Demo mode** | "Try with demo data" works with no database, so you can see the app right after deploying |
+| **Audit History agent** | Plain-English questions about record changes; LangChain tool-calling (or rule-based with no key), Neo4j graph store, RAG over the field glossary, row-level security, masking, grounded citations, streaming answers |
 
 ## Tech stack
 
 | Layer | Choice |
 |---|---|
 | App | Next.js 15 (App Router) + React 19 + TypeScript |
-| UI | Tailwind CSS 4 (no component library, no CDN dependencies) |
+| UI | Tailwind CSS 4 (no component library, no CDN dependencies), yuktai icons |
+| Audit agent | Python FastAPI (Vercel Python Function) + LangChain + Neo4j; pytest |
 | SQL Server driver | `mssql` (tedious), pure JavaScript |
 | Oracle driver | `oracledb` in **Thin mode**, pure JavaScript (no Instant Client) |
 | Diff | `diff` (jsdiff) |
@@ -48,6 +52,7 @@ Compare two database environments (for example **DEV vs SIT**) and see exactly w
 | [docs/API.md](docs/API.md) | API endpoints with request and response examples |
 | [docs/CONVERTER_RULES.md](docs/CONVERTER_RULES.md) | Every SQL Server ⇄ Oracle conversion rule |
 | [docs/SECURITY.md](docs/SECURITY.md) | Data handling, read-only logins, protecting the app |
+| [docs/AUDIT_AGENT.md](docs/AUDIT_AGENT.md) | Audit History agent: architecture, Neo4j setup, sample data, API, tests |
 
 ## How it works
 
@@ -74,6 +79,7 @@ src/
     results/page.tsx         Results dashboard + filters + exports
     results/object/page.tsx  Side-by-side diff + review for one object
     converter/page.tsx       SQL Server ⇄ Oracle converter
+    audit/page.tsx           Audit History agent (chat, records, timeline)
     api/compare              Snapshot both databases and compare
     api/test-connection      Check a connection and permissions
     api/ai/review            AI review of differences
@@ -92,7 +98,9 @@ src/
     excel.ts                 Excel export
     demo.ts                  Built-in demo databases
   middleware.ts              Optional password protection
-tests/                       Vitest unit tests (drivers and AI mocked)
+api/                         Audit History agent (Python FastAPI, LangChain, Neo4j)
+database/                    Neo4j schema + seed, SQL tables, sample-data generator
+tests/                       Vitest unit tests (drivers and AI mocked); tests/python = pytest
 docs/                        Guides (see Documentation above)
 ```
 
@@ -106,6 +114,13 @@ cp .env.example .env.local      # optional: add an AI key / app password
 npm run dev                     # http://localhost:3000
 ```
 
+For the Audit History page, also run the Python agent in a second terminal:
+
+```bash
+pip install -r requirements-dev.txt
+npm run dev:api                 # http://127.0.0.1:8000, proxied as /api/audit
+```
+
 Click **Try with demo data** to see it work without a database.
 
 ## Run the tests
@@ -113,6 +128,7 @@ Click **Try with demo data** to see it work without a database.
 ```bash
 npm test                # all unit tests
 npm run test:coverage   # with coverage report (coverage/index.html)
+npm run test:py         # Audit History agent (pytest)
 ```
 
 `npm run build` runs the tests first and stops if any fail. See [docs/TESTING.md](docs/TESTING.md) for the scenario list.
@@ -130,6 +146,7 @@ npm run test:coverage   # with coverage report (coverage/index.html)
 3. Under **Settings → Environment Variables**, add:
    - `APP_PASSWORD` (strongly recommended: the app is otherwise public)
    - `AI_PROVIDER` + the matching key, for example `AI_PROVIDER=anthropic` and `ANTHROPIC_API_KEY=…`
+   - Optional, for the Audit History agent: `NEO4J_URI`, `NEO4J_USERNAME`, `NEO4J_PASSWORD` ([setup](docs/AUDIT_AGENT.md#host-neo4j-free-and-load-the-sample-data)). Without them it uses the built-in sample data.
 4. Deploy. The build runs all unit tests first; if one fails, Vercel shows it in the build log and does not deploy.
 5. Open the URL, click **Try with demo data**, then open **Quality & tests → Run live self-check**.
 
